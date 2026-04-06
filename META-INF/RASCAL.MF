@@ -1,0 +1,4 @@
+Manifest-Version: 0.0.1
+Project-Name: verilang-main
+Source: src/main/rascal
+
