@@ -1,0 +1,14 @@
+defmodule Literals
+
+defspace Element end
+
+defoperator isTrue : Bool -> Bool end
+defoperator stringify : String -> String end
+defoperator next : Int -> Int end
+defoperator sameChar : Char -> Char end
+
+defvar p : Bool, n : Int, s : String, c : Char end
+
+defexpression 'a' end
+
+end

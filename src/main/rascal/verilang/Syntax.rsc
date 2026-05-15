@@ -14,11 +14,12 @@ syntax Import
 
 
 syntax Declaration
-    = DefSpace
-    | DefOperator
-    | DefVar
-    | DefRule
-    | DefExpression;
+    = declSpace: DefSpace space
+    | declOperator: DefOperator operator
+    | declVar: DefVar var
+    | declRule: DefRule rule
+    | declExpression: DefExpression expr
+    ;
 
 
 syntax DefSpace
@@ -52,8 +53,15 @@ syntax OpSymbol
     | equiv:    '\u2261';
 
 syntax Type
-    = typeBase:  ID name
-    | typeArrow: ID name '-\>' Type next;
+    = typeInt: 'Int'
+    | typeBool: 'Bool'
+    | typeChar: 'Char'
+    | typeString: 'String'
+    | typeUser: ID name
+    > right typeArrow: Type left '-\>' Type right
+    ;
+
+// nos permirte aceptar los nuevos tipos
 
 
 syntax AttributeBlock
@@ -90,43 +98,57 @@ syntax DefExpression
     | defexpressionAttrs:  'defexpression' Expression expr AttributeBlock attrs 'end';
 
 syntax Expression
-    = quantExpr: QuantifiedExpr
-    | logExpr:   LogicalExpr;
-
+    = quantExpr: QuantifiedExpr quant
+    | logExpr:   LogicalExpr logic
+    ;
 
 syntax QuantifiedExpr
     = forallExpr: 'forall' ID var 'in' ID domain '.' Expression body
     | existsExpr: 'exists' ID var 'in' ID domain '.' Expression body;
 
 syntax LogicalExpr
-    = equivExpr: LogicalExpr '\u2261' LogicalExpr
-    > implExpr:  LogicalExpr '=\>'   LogicalExpr
-    > orExpr:    LogicalExpr 'or'    LogicalExpr
-    > andExpr:   LogicalExpr 'and'   LogicalExpr
-    > negExpr:   'neg' LogicalExpr
-    | relBase:   RelExpr;
+    = equivExpr: LogicalExpr leftExpr '\u2261' LogicalExpr rightExpr
+    > implExpr:  LogicalExpr leftExpr '=\>'   LogicalExpr rightExpr
+    > orExpr:    LogicalExpr leftExpr 'or'    LogicalExpr rightExpr
+    > andExpr:   LogicalExpr leftExpr 'and'   LogicalExpr rightExpr
+    > negExpr:   'neg' LogicalExpr negatedExpr
+    | relBase:   RelExpr relExpr
+    ;
 
 
 syntax RelExpr
-    = relExpr:  Term RelOp Term
-    | infixApp: Term InfixOp op Term
-    | termBase: Term;
+    = relExpr:  Term leftTerm RelOp relOp Term rightTerm
+    | infixApp: Term leftTerm InfixOp infixOp Term rightTerm
+    | termBase: Term term
+    ;
 
 syntax InfixOp
     = infixId: ID name;
 
 syntax RelOp
-    = eq:  '='
-    | lt:  '\<'
-    | gt:  '\>'
-    | leq: '\<='
-    | geq: '\>='
-    | neq: '\<\>';
+    = relEq:  '='
+    | relLt:  '\<'
+    | relGt:  '\>'
+    | relLeq: '\<='
+    | relGeq: '\>='
+    | relNeq: '\<\>'
+    ;
 
+syntax BoolLit
+    = trueLit: "true"
+    | falseLit: "false"
+    ;
 
 syntax Term
-    = termOp:   OperatorApp
-    | termAtom: AtomicTerm;
+    = termOp: OperatorApp app
+    | termId: ID name
+    | termParen: "(" Expression expr ")"
+    | termInt: INT intVal
+    | termBool: BoolLit boolVal
+    | termChar: CHAR charVal
+    | termString: STRING stringVal
+    | termFloat: FLOAT floatVal
+    ;
 
 syntax AtomicTerm
     = atomId:    ID name
@@ -138,9 +160,11 @@ lexical INT    = [0-9]+ !>> [0-9.];
 lexical FLOAT  = [0-9]+ '.' [0-9]+ !>> [0-9];
 lexical ID     = ([a-zA-Z][a-zA-Z0-9\-]* !>> [a-zA-Z0-9\-]) \ Reserved;
 lexical STRING = "\"" ![\"\n]* "\"";
+lexical CHAR = "\'" [a-zA-Z0-9] "\'";
 
 keyword Reserved
     = "defmodule" | "using"         | "defspace"     | "defoperator"
     | "defrule"   | "defexpression" | "defvar"        | "forall"
     | "exists"    | "defer"         | "end"
-    | "and"       | "or"            | "neg"            | "in";
+    | "and"       | "or"            | "neg"            | "in"
+    | "Int" | "Bool" | "Char" | "String" | "true" | "false"; 
