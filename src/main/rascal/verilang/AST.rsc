@@ -147,6 +147,10 @@ data Term
     | termChar(str charVal)
     | termString(str stringVal)
     | termFloat(real floatVal)
+    | termIntTyped(int intVal)
+    | termBoolTyped(BoolLit boolVal)
+    | termCharTyped(str charVal)
+    | termStringTyped(str stringVal)
     ;
 
 data AtomicTerm

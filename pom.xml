@@ -29,7 +29,12 @@
     <dependency>
       <groupId>org.rascalmpl</groupId>
       <artifactId>rascal</artifactId>
-      <version>0.42.1</version>
+      <version>0.40.10</version>
+    </dependency>
+    <dependency>
+      <groupId>org.rascalmpl</groupId>
+      <artifactId>typepal</artifactId>
+      <version>0.8.6</version>
     </dependency>
   </dependencies>
 

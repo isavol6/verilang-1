@@ -1,0 +1,24 @@
+defmodule TypedExample
+
+defspace Element end
+defspace Set < Element end
+
+defoperator isTrue : Bool -> Bool end
+defoperator next   : Int  -> Int  end
+defoperator show   : String -> String end
+defoperator same   : Char -> Char end
+defoperator contains : Set -> Element -> Bool end
+
+defvar p : Bool, n : Int, s : String, c : Char end
+
+defexpression true:Bool end
+
+defexpression 42:Int end
+
+defexpression "hello":String end
+
+defexpression 'a':Char end
+
+defexpression forall x in Element . forall S in Set . x contains S end
+
+end

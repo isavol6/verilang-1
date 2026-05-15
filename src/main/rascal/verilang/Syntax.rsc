@@ -140,14 +140,18 @@ syntax BoolLit
     ;
 
 syntax Term
-    = termOp: OperatorApp app
-    | termId: ID name
-    | termParen: "(" Expression expr ")"
-    | termInt: INT intVal
-    | termBool: BoolLit boolVal
-    | termChar: CHAR charVal
-    | termString: STRING stringVal
-    | termFloat: FLOAT floatVal
+    = termOp:          OperatorApp app
+    | termId:          ID name
+    | termParen:       "(" Expression expr ")"
+    | termInt:         INT intVal
+    | termBool:        BoolLit boolVal
+    | termChar:        CHAR charVal
+    | termString:      STRING stringVal
+    | termFloat:       FLOAT floatVal
+    | termIntTyped:    INT ':' 'Int'
+    | termBoolTyped:   BoolLit ':' 'Bool'
+    | termCharTyped:   CHAR ':' 'Char'
+    | termStringTyped: STRING ':' 'String'
     ;
 
 syntax AtomicTerm
