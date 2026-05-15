@@ -10,7 +10,7 @@ import util::LanguageServer;
 import verilang::Syntax;
 import verilang::Checker;
 
-PathConfig pcfg = getProjectPathConfig(|project://verilang-main|, mode=interpreter());
+PathConfig pcfg = getProjectPathConfig(|project://verilang-1|, mode=interpreter());
 Language veriLang = language(pcfg, "VeriLang", "vl", "verilang::Plugin", "contribs");
 
 set[LanguageService] contribs() = {
