@@ -5,6 +5,7 @@ import List;
 import String;
 import ParseTree;
 import Message;
+import util::FileSystem;
 
 import verilang::Syntax;
 import verilang::Checker;
@@ -14,45 +15,66 @@ import verilang::TPChecker;
 // ── Public entry point ─────────────────────────────────────────────────────
 
 public void generateFromFile(loc file) {
+    loc outFile = |project://verilang-1/instance/output/summary.txt|;
+
     println("Parsing: <file>");
     start[Module] cst = parse(#start[Module], file);
     println("Parsed successfully.\n");
 
-    printSummary(cst);
+    str summary = buildSummary(cst);
+    str semanticSection = buildSemanticSection(cst);
+    str typepalSection  = buildTypepalSection(cst);
 
-    println("=== Semantic Check (Rule 6) ===");
+    // Print to console
+    print(summary);
+    print(semanticSection);
+    print(typepalSection);
+
+    // Save to file
+    str fullOutput = summary + semanticSection + typepalSection;
+    writeFile(outFile, fullOutput);
+    println("Output saved to: <outFile>");
+}
+
+str buildSummary(start[Module] cst) {
+    str out = "=== VeriLang Module Summary ===\n";
+    out += "Module:      <getModuleName(cst)>\n";
+    out += "Imports:     <printImports(cst)>\n";
+    out += "Spaces:      <printSpaces(cst)>\n";
+    out += "Operators:   <printOperators(cst)>\n";
+    out += "Variables:   <printVars(cst)>\n";
+    out += "Rules:       <printRules(cst)>\n";
+    out += "Expressions: <printExpressions(cst)>\n";
+    out += "================================\n\n";
+    return out;
+}
+
+str buildSemanticSection(start[Module] cst) {
+    str out = "=== Semantic Check (Rule 6) ===\n";
     list[str] errs = checkVeriLang(cst);
     if (errs == []) {
-        println("  No semantic errors found.");
+        out += "  No semantic errors found.\n";
     } else {
-        for (e <- errs) println("  - <e>");
+        for (e <- errs) out += "  - <e>\n";
     }
-    println();
+    out += "\n";
+    return out;
+}
 
-    println("=== TypePal Type Check ===");
+str buildTypepalSection(start[Module] cst) {
+    str out = "=== TypePal Type Check ===\n";
     TModel tm = tmodelFromTree(cst);
     list[Message] msgs = [m | m <- getMessages(tm), !(m is info)];
     if (msgs == []) {
-        println("  No type errors found.");
+        out += "  No type errors found.\n";
     } else {
-        for (msg <- msgs) println("  - <msg>");
+        for (msg <- msgs) out += "  - <msg>\n";
     }
-    println();
+    out += "\n";
+    return out;
 }
 
-// ── Summary printer ────────────────────────────────────────────────────────
-
-void printSummary(start[Module] cst) {
-    println("=== VeriLang Module Summary ===");
-    println("Module:      <getModuleName(cst)>");
-    println("Imports:     <printImports(cst)>");
-    println("Spaces:      <printSpaces(cst)>");
-    println("Operators:   <printOperators(cst)>");
-    println("Variables:   <printVars(cst)>");
-    println("Rules:       <printRules(cst)>");
-    println("Expressions: <printExpressions(cst)>");
-    println("================================\n");
-}
+// ── Helpers ────────────────────────────────────────────────────────────────
 
 str getModuleName(start[Module] cst) {
     for (/(Module) `defmodule <ID name> <Import* _> <Declaration* _> end` := cst)
